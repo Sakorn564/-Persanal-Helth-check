@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PERSONAL HEALTH — แบบประเมินสุขภาพประจำปี</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0d1117;min-height:100vh;color:#333;overflow-x:hidden;}
+
+/* ===== SPLASH SCREEN ===== */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#0e4a5e 0%,#0a3347 40%,#072a3a 100%);transition:opacity 0.6s ease,visibility 0.6s ease;}
+#splash.fade-out{opacity:0;visibility:hidden;}
+
+.splash-card{position:relative;width:240px;display:flex;flex-direction:column;align-items:center;}
+
+/* WD logo top-right */
+.wd-badge{position:absolute;top:-10px;right:-10px;background:rgba(255,255,255,0.12);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.18);border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:4px;}
+.wd-bars{display:flex;align-items:flex-end;gap:2px;margin-right:1px;}
+.wd-bars span{display:block;background:#fff;border-radius:1px;width:3px;}
+.wd-bars span:nth-child(1){height:5px;}
+.wd-bars span:nth-child(2){height:8px;}
+.wd-bars span:nth-child(3){height:11px;}
+.wd-bars span:nth-child(4){height:8px;}
+.wd-text{font-size:0.75em;font-weight:700;color:#fff;letter-spacing:1px;}
+
+/* Heart icon box */
+.heart-box{width:110px;height:110px;border-radius:22px;background:linear-gradient(135deg,#4FC3F7 0%,#1976D2 60%,#0d47a1 100%);display:flex;align-items:center;justify-content:center;margin-bottom:0;box-shadow:0 8px 32px rgba(79,195,247,0.35),0 2px 8px rgba(0,0,0,0.4);position:relative;overflow:hidden;}
+.heart-box::before{content:'';position:absolute;top:-30%;left:-20%;width:70%;height:70%;background:radial-gradient(circle,rgba(255,255,255,0.25) 0%,transparent 70%);border-radius:50%;}
+.heart-svg{width:64px;height:64px;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(255,255,255,0.3));}
+
+/* Shadow card behind heart */
+.card-shadow{width:210px;height:230px;background:linear-gradient(160deg,#1a6070 0%,#0d4558 60%,#072a3a 100%);border-radius:20px;margin-top:-55px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:28px;box-shadow:0 16px 48px rgba(0,0,0,0.5);border:1px solid rgba(255,255,255,0.06);}
+
+.brand-text{font-size:1em;font-weight:400;letter-spacing:3px;color:rgba(255,255,255,0.55);}
+.brand-text b{color:#4FC3F7;font-weight:700;}
+
+/* Progress dots */
+.splash-dots{display:flex;gap:8px;margin-top:32px;}
+.splash-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.2);}
+.splash-dot.active{background:#4FC3F7;box-shadow:0 0 8px #4FC3F7;}
+@keyframes dotPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.3);}}
+.splash-dot.active{animation:dotPulse 1.2s infinite;}
+
+.splash-btn{margin-top:28px;padding:13px 48px;background:linear-gradient(135deg,#1976D2,#0d47a1);color:#fff;border:none;border-radius:30px;font-size:0.95em;font-weight:700;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 24px rgba(25,118,210,0.45);transition:all 0.3s;outline:none;}
+.splash-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(25,118,210,0.55);}
+
+/* ===== MAIN APP ===== */
+#app{display:none;min-height:100vh;background:#f0f4f8;}
+#app.show{display:block;}
+
+.nav{background:#fff;border-bottom:2px solid #e8f4ff;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,0.06);position:sticky;top:0;z-index:200;}
+.nav-brand{display:flex;align-items:center;gap:10px;}
+.nav-logo{width:36px;height:36px;background:linear-gradient(135deg,#4FC3F7,#1976D2);border-radius:9px;display:flex;align-items:center;justify-content:center;}
+.nav-logo svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;}
+.nav-title{font-size:1em;font-weight:700;color:#0d47a1;letter-spacing:1px;}
+.nav-title span{color:#4FC3F7;}
+.nav-links{display:flex;gap:8px;}
+.nav-btn{background:none;border:1px solid #d0e8ff;color:#1976D2;padding:7px 14px;border-radius:8px;cursor:pointer;font-size:0.8em;font-weight:500;transition:all 0.2s;}
+.nav-btn:hover,.nav-btn.active{background:#1976D2;color:#fff;border-color:#1976D2;}
+
+.survey-wrap{max-width:720px;margin:28px auto;padding:0 16px 60px;}
+.survey-card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,0.07);margin-bottom:18px;}
+.survey-card h2{font-size:1.15em;color:#1976D2;margin-bottom:5px;display:flex;align-items:center;gap:8px;}
+.survey-card .sub{color:#888;font-size:0.82em;margin-bottom:20px;}
+.section-hd{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e8f4ff;margin-bottom:14px;}
+.section-hd .ic{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1em;}
+.section-hd h3{font-size:0.92em;font-weight:600;color:#333;}
+.section-hd p{font-size:0.7em;color:#999;}
+.f-group{margin-bottom:13px;}
+.f-group label{display:block;font-size:0.8em;color:#555;font-weight:500;margin-bottom:5px;}
+.f-group input,.f-group select{width:100%;padding:10px 12px;border:1.5px solid #d8e8f8;border-radius:9px;font-size:0.88em;color:#333;background:#fff;transition:all 0.2s;}
+.f-group input:focus,.f-group select:focus{outline:none;border-color:#1976D2;box-shadow:0 0 0 3px rgba(25,118,210,0.08);}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.opt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;}
+.opt-item{border:1.5px solid #d8e8f8;border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:0.74em;color:#555;background:#fafcff;}
+.opt-item:hover{border-color:#1976D2;background:#e8f4ff;}
+.opt-item input{display:none;}
+.opt-item:has(input:checked){background:#e3f2fd;border-color:#1976D2;color:#1976D2;font-weight:600;}
+.opt-emoji{font-size:1.3em;display:block;margin-bottom:3px;}
+.meal-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;}
+.meal-box{border:1.5px solid #d8e8f8;border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:all 0.2s;background:#fafcff;}
+.meal-box:hover{border-color:#66BB6A;}
+.meal-box.checked{background:#e8f5e9;border-color:#66BB6A;}
+.meal-box .mi{font-size:1.4em;}
+.meal-box .mn{font-size:0.7em;color:#888;margin-top:3px;}
+.meal-box.checked .mn{color:#388E3C;font-weight:600;}
+input[type="range"]{width:100%;height:5px;-webkit-appearance:none;background:#d8e8f8;border-radius:3px;outline:none;margin:8px 0;}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#1976D2;cursor:pointer;box-shadow:0 2px 6px rgba(25,118,210,0.3);}
+.range-lbl{display:flex;justify-content:space-between;font-size:0.62em;color:#aaa;}
+.cal-disp{text-align:center;padding:12px;background:linear-gradient(135deg,#fff3e0,#fff8e1);border:1px solid #FFB74D;border-radius:12px;margin:8px 0;}
+.cal-disp .cn{font-size:1.9em;font-weight:800;color:#E65100;}
+.cal-disp .cu{font-size:0.72em;color:#aaa;}
+.rainbow-row{display:flex;justify-content:center;gap:10px;margin:12px 0;}
+.rb-item{text-align:center;cursor:pointer;}
+.rb-circle{width:44px;height:44px;border-radius:50%;border:2.5px solid #d8e8f8;display:flex;align-items:center;justify-content:center;font-size:1.1em;transition:all 0.3s;}
+.rb-circle.on{border-color:#333;transform:scale(1.12);box-shadow:0 0 12px currentColor;}
+.rb-label{font-size:0.6em;color:#aaa;margin-top:3px;}
+.rb-item.picked .rb-label{color:#333;font-weight:600;}
+.bmi-disp{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px;background:#f0f8ff;border:1px solid #90CAF9;border-radius:12px;margin-top:12px;}
+.bmi-disp .bv{font-size:2em;font-weight:800;color:#1976D2;}
+.bmi-disp .bstat{font-size:0.88em;font-weight:600;}
+.btn-submit{width:100%;padding:14px;background:linear-gradient(135deg,#1976D2,#1565C0);color:#fff;border:none;border-radius:12px;font-size:1em;font-weight:700;cursor:pointer;letter-spacing:0.5px;transition:all 0.3s;margin-top:8px;}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(25,118,210,0.3);}
+
+/* POPUP */
+.popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.38);backdrop-filter:blur(3px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeBg 0.25s ease;}
+.popup-overlay.hidden{display:none;}
+@keyframes fadeBg{from{opacity:0;}to{opacity:1;}}
+.popup-box{background:#fff;border-radius:18px;padding:40px 36px 32px;width:100%;max-width:420px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.18);animation:popIn 0.35s cubic-bezier(0.175,0.885,0.32,1.275);}
+@keyframes popIn{from{opacity:0;transform:scale(0.82) translateY(24px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.pop-i-circle{width:64px;height:64px;border-radius:50%;border:2.5px solid #4FC3F7;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;}
+.pop-i-circle svg{width:28px;height:28px;stroke:#4FC3F7;stroke-width:2.5;fill:none;}
+.pop-headline{font-size:1.25em;font-weight:700;margin-bottom:22px;line-height:1.4;}
+.pop-headline.c-green{color:#2E7D32;}
+.pop-headline.c-blue{color:#1565C0;}
+.pop-headline.c-yellow{color:#F57F17;}
+.pop-headline.c-red{color:#C62828;}
+.pop-rows{margin-bottom:18px;text-align:left;}
+.pop-row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 4px;border-bottom:1px solid #f0f4f8;font-size:0.9em;}
+.pop-row:last-child{border-bottom:none;}
+.pop-row .pk{color:#555;}
+.pop-row .pv{font-weight:700;}
+.pv.c-green{color:#2E7D32;}.pv.c-blue{color:#1565C0;}.pv.c-yellow{color:#F57F17;}.pv.c-orange{color:#E65100;}.pv.c-red{color:#C62828;}
+.pop-info{font-size:0.78em;color:#1976D2;margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:5px;}
+.pop-confirm{background:#1976D2;color:#fff;border:none;border-radius:10px;padding:13px 52px;font-size:1em;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all 0.3s;}
+.pop-confirm:hover{background:#1565C0;transform:translateY(-1px);box-shadow:0 8px 24px rgba(25,118,210,0.32);}
+.pop-rec{display:none;text-align:left;margin-top:20px;padding:14px 16px;background:#f0f8ff;border-radius:12px;border-left:4px solid #1976D2;}
+.pop-rec.show{display:block;}
+.pop-rec h4{color:#1976D2;font-size:0.85em;margin-bottom:8px;}
+.pop-rec ul{padding-left:16px;}
+.pop-rec ul li{font-size:0.8em;color:#555;margin-bottom:5px;line-height:1.5;}
+
+/* ADMIN */
+.admin-wrap{max-width:960px;margin:28px auto;padding:0 16px 60px;}
+.admin-card{background:#fff;border-radius:16px;padding:26px;box-shadow:0 4px 20px rgba(0,0,0,0.07);margin-bottom:16px;}
+.admin-card h2{font-size:1.05em;color:#1976D2;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0;}
+.stat-box{border:1px solid #d8e8f8;border-radius:12px;padding:14px;text-align:center;background:#fafcff;}
+.stat-box .sv{font-size:1.7em;font-weight:800;color:#1976D2;}
+.stat-box .sl{font-size:0.7em;color:#888;margin-top:2px;}
+.tbl-wrap{overflow-x:auto;margin-top:12px;}
+.tbl{width:100%;border-collapse:collapse;min-width:700px;}
+.tbl th{background:#e3f2fd;color:#1976D2;padding:8px 10px;font-size:0.7em;text-align:left;white-space:nowrap;}
+.tbl td{padding:8px 10px;border-bottom:1px solid #f0f4f8;font-size:0.76em;}
+.tbl tr:hover td{background:#fafcff;}
+.btn-sm{padding:5px 10px;border:none;border-radius:7px;cursor:pointer;font-size:0.72em;font-weight:600;}
+.btn-blue{background:#e3f2fd;color:#1976D2;}
+.btn-red{background:#ffebee;color:#C62828;}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:0.72em;font-weight:700;}
+.bdg-green{background:#e8f5e9;color:#2E7D32;}
+.bdg-blue{background:#e3f2fd;color:#1565C0;}
+.bdg-yellow{background:#fff8e1;color:#F57F17;}
+.bdg-red{background:#ffebee;color:#C62828;}
+.adm-input{padding:8px 10px;border:1.5px solid #d8e8f8;border-radius:8px;font-size:0.84em;color:#333;background:#fff;width:100%;}
+.adm-input:focus{outline:none;border-color:#1976D2;}
+.adm-user-row{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fafcff;border:1px solid #d8e8f8;border-radius:9px;margin-top:6px;}
+.adm-user-row .un{font-size:0.84em;font-weight:600;color:#333;}
+.logged-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#e8f5e9;border:1px solid #A5D6A7;border-radius:10px;margin-bottom:14px;}
+.logged-bar .lbinfo{font-size:0.8em;color:#2E7D32;font-weight:600;display:flex;align-items:center;gap:6px;}
+
+/* LOGIN */
+.login-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);backdrop-filter:blur(5px);z-index:8000;display:flex;align-items:center;justify-content:center;padding:16px;}
+.login-overlay.hidden{display:none;}
+.login-box{background:#fff;border-radius:20px;padding:38px 30px;width:100%;max-width:370px;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,0.15);animation:popIn 0.3s ease;}
+.login-box .li-icon{font-size:2.6em;margin-bottom:10px;}
+.login-box h2{font-size:1.15em;color:#1976D2;margin-bottom:5px;}
+.login-box .li-sub{font-size:0.78em;color:#888;margin-bottom:16px;}
+.login-box .li-err{color:#C62828;font-size:0.76em;display:none;margin-bottom:8px;padding:6px;background:#ffebee;border-radius:6px;}
+.li-input{width:100%;padding:12px 14px;border:1.5px solid #d8e8f8;border-radius:10px;text-align:center;letter-spacing:3px;font-size:1em;margin-bottom:12px;color:#333;}
+.li-input:focus{outline:none;border-color:#1976D2;box-shadow:0 0 0 3px rgba(25,118,210,0.1);}
+.li-input::placeholder{letter-spacing:normal;color:#bbb;}
+.btn-login-do{width:100%;padding:12px;background:linear-gradient(135deg,#1976D2,#1565C0);color:#fff;border:none;border-radius:10px;font-size:0.92em;font-weight:700;cursor:pointer;transition:all 0.2s;margin-bottom:8px;}
+.btn-login-do:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(25,118,210,0.28);}
+.btn-cancel{width:100%;padding:9px;background:#f5f5f5;color:#888;border:none;border-radius:10px;font-size:0.82em;cursor:pointer;}
+.li-users-hint{margin-top:14px;padding:12px;background:#f0f8ff;border-radius:10px;text-align:left;}
+.li-users-hint p{font-size:0.7em;color:#1976D2;font-weight:600;margin-bottom:6px;}
+.li-user-row{font-size:0.72em;color:#555;padding:4px 0;border-bottom:1px solid #d8e8f8;display:flex;justify-content:space-between;}
+.li-user-row:last-child{border:none;}
+
+.page{display:none;}
+.page.active{display:block;}
+@media(max-width:600px){.f-row{grid-template-columns:1fr;}.opt-grid{grid-template-columns:1fr 1fr;}.popup-box{padding:28px 18px;}.login-box{padding:28px 18px;}}
+</style>
+</head>
+<body>
+
+<!-- ========== SPLASH SCREEN ========== -->
+<div id="splash">
+  <div class="splash-card">
+    <div class="wd-badge">
+      <div class="wd-bars">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <span class="wd-text">WD.</span>
+    </div>
+
+    <div style="position:relative;z-index:2;margin-bottom:-55px;">
+      <div class="heart-box">
+        <svg class="heart-svg" viewBox="0 0 24 24">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card-shadow">
+      <div class="brand-text"><b>PERSONAL</b>HEALTH</div>
+    </div>
+  </div>
+
+  <div class="splash-dots">
+    <div class="splash-dot"></div>
+    <div class="splash-dot active"></div>
+    <div class="splash-dot"></div>
+  </div>
+
+  <button class="splash-btn" onclick="enterApp()">เริ่มต้นใช้งาน →</button>
+</div>
+
+<!-- ========== MAIN APP ========== -->
+<div id="app">
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </div>
+    <div class="nav-title">PERSONAL<span>HEALTH</span></div>
+  </div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="goPage('survey',this)">📋 แบบประเมิน</button>
+    <button class="nav-btn" onclick="tryAdmin(this)">🔒 Admin</button>
+  </div>
+</nav>
+
+<!-- SURVEY -->
+<div class="page active" id="page-survey">
+<div class="survey-wrap">
+  <div class="survey-card">
+    <h2>🦉 แบบประเมินสุขภาพประจำปี</h2>
+    <p class="sub">กรอกข้อมูลด้านล่าง แล้วกด "ดูผลประเมิน" เพื่อรับสรุปสุขภาพทันที</p>
+    <div class="section-hd"><div class="ic" style="background:#e3f2fd;">👤</div><div><h3>ข้อมูลส่วนตัว</h3><p>ชื่อ, อายุ, ร่างกาย</p></div></div>
+    <div class="f-row">
+      <div class="f-group"><label>ชื่อ-นามสกุล</label><input type="text" id="f-name" placeholder="กรอกชื่อ-นามสกุล"></div>
+      <div class="f-group"><label>แผนก</label><input type="text" id="f-dept" placeholder="เช่น HR, IT"></div>
+    </div>
+    <div class="f-row">
+      <div class="f-group"><label>อายุ (ปี)</label><input type="number" id="f-age" placeholder="อายุ" min="18" max="70"></div>
+      <div class="f-group"><label>เพศ</label><select id="f-gender"><option value="">-- เลือก --</option><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
+    </div>
+    <div class="f-row">
+      <div class="f-group"><label>น้ำหนัก (กก.)</label><input type="number" id="f-weight" placeholder="กก." oninput="calcBMI()"></div>
+      <div class="f-group"><label>ส่วนสูง (ซม.)</label><input type="number" id="f-height" placeholder="ซม." oninput="calcBMI()"></div>
+    </div>
+    <div class="bmi-disp" id="bmi-disp" style="display:none;">
+      <div><div class="bv" id="bmi-val">--</div><div style="font-size:0.68em;color:#aaa;">BMI</div></div>
+      <div><div class="bstat" id="bmi-stat"></div><div id="bmi-desc" style="font-size:0.7em;color:#888;"></div></div>
+    </div>
+  </div>
+
+  <div class="survey-card">
+    <div class="section-hd"><div class="ic" style="background:#e8f5e9;">🥗</div><div><h3>สเตตัสการกินผัก</h3><p>Rainbow Tracker + เช็กอินมื้ออาหาร</p></div></div>
+    <label style="font-size:0.8em;color:#555;font-weight:500;">🌈 แตะสีผักที่กินวันนี้</label>
+    <div class="rainbow-row">
+      <div class="rb-item" onclick="togRB(this,'red')"><div class="rb-circle" style="background:#ffebee;color:#e53935;">🍅</div><span class="rb-label">แดง</span></div>
+      <div class="rb-item" onclick="togRB(this,'green')"><div class="rb-circle" style="background:#e8f5e9;color:#43a047;">🥬</div><span class="rb-label">เขียว</span></div>
+      <div class="rb-item" onclick="togRB(this,'orange')"><div class="rb-circle" style="background:#fff3e0;color:#fb8c00;">🥕</div><span class="rb-label">ส้ม</span></div>
+      <div class="rb-item" onclick="togRB(this,'purple')"><div class="rb-circle" style="background:#f3e5f5;color:#8e24aa;">🍆</div><span class="rb-label">ม่วง</span></div>
+      <div class="rb-item" onclick="togRB(this,'white')"><div class="rb-circle" style="background:#fafafa;color:#757575;">🧄</div><span class="rb-label">ขาว</span></div>
+    </div>
+    <label style="font-size:0.8em;color:#555;font-weight:500;display:block;margin-top:12px;">✅ มื้อที่กินผักวันนี้</label>
+    <div class="meal-row">
+      <div class="meal-box" id="mb-morning" onclick="togMeal('morning')"><div class="mi">🌅</div><div class="mn">เช้า</div></div>
+      <div class="meal-box" id="mb-lunch" onclick="togMeal('lunch')"><div class="mi">☀️</div><div class="mn">กลางวัน</div></div>
+      <div class="meal-box" id="mb-dinner" onclick="togMeal('dinner')"><div class="mi">🌙</div><div class="mn">เย็น</div></div>
+    </div>
+    <div class="f-group" style="margin-top:14px;">
+      <label>ปริมาณผักต่อมื้อ</label>
+      <div class="opt-grid">
+        <label class="opt-item"><input type="radio" name="vegamt" value="0"><span class="opt-emoji">😐</span>น้อยมาก</label>
+        <label class="opt-item"><input type="radio" name="vegamt" value="1"><span class="opt-emoji">🥄</span>1 ทัพพี</label>
+        <label class="opt-item"><input type="radio" name="vegamt" value="2"><span class="opt-emoji">🥗</span>2 ทัพพี</label>
+        <label class="opt-item"><input type="radio" name="vegamt" value="3"><span class="opt-emoji">🥬</span>&gt; 2 ทัพพี</label>
+      </div>
+    </div>
+    <div class="f-group">
+      <label>กินผลไม้สัปดาห์ละกี่วัน?</label>
+      <div class="opt-grid">
+        <label class="opt-item"><input type="radio" name="fruit" value="0"><span class="opt-emoji">🚫</span>ไม่กิน</label>
+        <label class="opt-item"><input type="radio" name="fruit" value="1"><span class="opt-emoji">🍎</span>1-2 วัน</label>
+        <label class="opt-item"><input type="radio" name="fruit" value="2"><span class="opt-emoji">🍊</span>3-4 วัน</label>
+        <label class="opt-item"><input type="radio" name="fruit" value="3"><span class="opt-emoji">🥝</span>5-7 วัน</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="survey-card">
+    <div class="section-hd"><div class="ic" style="background:#fce4ec;">🏃</div><div><h3>สเตตัสการออกกำลังกาย</h3><p>Workout + Daily Rings</p></div></div>
+    <div class="f-group">
+      <label>ออกกำลังกายสัปดาห์ละกี่วัน?</label>
+      <div class="opt-grid">
+        <label class="opt-item"><input type="radio" name="exfreq" value="0"><span class="opt-emoji">🚫</span>ไม่ออก</label>
+        <label class="opt-item"><input type="radio" name="exfreq" value="1"><span class="opt-emoji">🚶</span>1-2 วัน</label>
+        <label class="opt-item"><input type="radio" name="exfreq" value="2"><span class="opt-emoji">🏃</span>3-4 วัน</label>
+        <label class="opt-item"><input type="radio" name="exfreq" value="3"><span class="opt-emoji">💪</span>5-7 วัน</label>
+      </div>
+    </div>
+    <div class="f-group">
+      <label>ระยะเวลาต่อครั้ง?</label>
+      <div class="opt-grid">
+        <label class="opt-item"><input type="radio" name="exdur" value="0"><span class="opt-emoji">⏸️</span>ไม่ออก</label>
+        <label class="opt-item"><input type="radio" name="exdur" value="1"><span class="opt-emoji">⏱️</span>&lt; 30 นาที</label>
+        <label class="opt-item"><input type="radio" name="exdur" value="2"><span class="opt-emoji">⏰</span>30-60 นาที</label>
+        <label class="opt-item"><input type="radio" name="exdur" value="3"><span class="opt-emoji">🔥</span>&gt; 60 นาที</label>
+      </div>
+    </div>
+    <div class="f-group">
+      <label>🔥 แคลอรีเผาผลาญวันนี้ (ประมาณ)</label>
+      <input type="range" id="cal-slider" min="0" max="1000" value="0" oninput="updCal()">
+      <div class="range-lbl"><span>0</span><span>250</span><span>500</span><span>750</span><span>1000 kcal</span></div>
+      <div class="cal-disp"><div class="cn" id="cal-num">0</div><div class="cu">kcal เผาผลาญ</div></div>
+    </div>
+    <div class="f-group">
+      <label>💧 ดื่มน้ำวันนี้กี่แก้ว? (เป้า 8)</label>
+      <input type="range" id="water-slider" min="0" max="15" value="0" oninput="updWater()">
+      <div class="range-lbl"><span>0</span><span>4</span><span>8</span><span>12</span><span>15</span></div>
+      <div style="text-align:center;margin-top:6px;font-size:1.2em;font-weight:700;color:#1976D2;" id="water-num">0 <span style="font-size:0.5em;color:#aaa;">แก้ว</span></div>
+    </div>
+  </div>
+
+  <div class="survey-card">
+    <div class="section-hd"><div class="ic" style="background:#fff8e1;">😴</div><div><h3>การนอนหลับ &amp; ความเครียด</h3></div></div>
+    <div class="f-group">
+      <label>นอนหลับวันละกี่ชั่วโมง?</label>
+      <div class="opt-grid">
+        <label class="opt-item"><input type="radio" name="sleep" value="0"><span class="opt-emoji">😫</span>&lt; 5 ชม.</label>
+        <label class="opt-item"><input type="radio" name="sleep" value="1"><span class="opt-emoji">😪</span>5-6 ชม.</label>
+        <label class="opt-item"><input type="radio" name="sleep" value="2"><span class="opt-emoji">😊</span>7-8 ชม.</label>
+        <label class="opt-item"><input type="radio" name="sleep" value="3"><span class="opt-emoji">😴</span>&gt; 8 ชม.</label>
+      </div>
+    </div>
+    <div class="f-group">
+      <label>ระดับความเครียด?</label>
+      <div class="opt-grid">
+        <label class="opt-item"><input type="radio" name="stress" value="3"><span class="opt-emoji">😄</span>ไม่เครียด</label>
+        <label class="opt-item"><input type="radio" name="stress" value="2"><span class="opt-emoji">🙂</span>เล็กน้อย</label>
+        <label class="opt-item"><input type="radio" name="stress" value="1"><span class="opt-emoji">😰</span>ปานกลาง</label>
+        <label class="opt-item"><input type="radio" name="stress" value="0"><span class="opt-emoji">🤯</span>มาก</label>
+      </div>
+    </div>
+    <button class="btn-submit" onclick="doSubmit()">🦉 ดูผลประเมินสุขภาพ</button>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+<div class="admin-wrap">
+  <div class="admin-card">
+    <div class="logged-bar">
+      <div class="lbinfo">✅ <span id="adm-user-lbl">-</span></div>
+      <button class="btn-sm btn-red" onclick="doLogout()">🚪 ออกจากระบบ</button>
+    </div>
+    <h2>⚙️ Admin Panel — ข้อมูลการประเมินสุขภาพ</h2>
+    <div class="stat-row">
+      <div class="stat-box"><div class="sv" id="st-total">0</div><div class="sl">ผู้ทำแบบประเมิน</div></div>
+      <div class="stat-box"><div class="sv" id="st-avg">-</div><div class="sl">คะแนนเฉลี่ย</div></div>
+      <div class="stat-box"><div class="sv" id="st-bmi">-</div><div class="sl">BMI เฉลี่ย</div></div>
+      <div class="stat-box"><div class="sv" id="st-good">0</div><div class="sl">สุขภาพดี (60%+)</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>วันที่</th><th>ชื่อ</th><th>แผนก</th><th>อายุ</th><th>BMI</th><th>ผัก</th><th>ออกกำลังกาย</th><th>น้ำ</th><th>นอน</th><th>เครียด</th><th>คะแนน</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody id="rec-tbody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sm btn-blue" onclick="doExport()">📤 Export JSON</button>
+      <button class="btn-sm btn-red" onclick="doClear()">🗑️ ล้างข้อมูล</button>
+    </div>
+  </div>
+  <div class="admin-card">
+    <h2>👥 จัดการบัญชี Admin</h2>
+    <p style="font-size:0.78em;color:#888;margin-bottom:14px;">เพิ่มหรือลบบัญชีที่เข้าถึง Admin Panel ได้</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 100px;gap:8px;align-items:end;">
+      <div><label style="font-size:0.76em;color:#555;font-weight:500;display:block;margin-bottom:4px;">Username</label><input class="adm-input" id="na-u" placeholder="ชื่อผู้ใช้"></div>
+      <div><label style="font-size:0.76em;color:#555;font-weight:500;display:block;margin-bottom:4px;">Password</label><input class="adm-input" id="na-p" placeholder="รหัสผ่าน"></div>
+      <button class="btn-sm btn-blue" onclick="addAdmin()" style="padding:10px 0;width:100%;border-radius:8px;">➕ เพิ่ม</button>
+    </div>
+    <div id="admin-list" style="margin-top:12px;"></div>
+  </div>
+</div>
+</div>
+
+</div><!-- end #app -->
+
+<!-- LOGIN -->
+<div class="login-overlay hidden" id="login-ov">
+  <div class="login-box">
+    <div class="li-icon">🔐</div>
+    <h2>Admin Access</h2>
+    <p class="li-sub">ใส่รหัสผ่านเพื่อเข้าถึงข้อมูลหลังบ้าน</p>
+    <div class="li-err" id="login-err">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่</div>
+    <input type="password" class="li-input" id="login-pw" placeholder="ใส่รหัสผ่าน" onkeypress="if(event.key==='Enter')doLogin()">
+    <button class="btn-login-do" onclick="doLogin()">🔓 เข้าสู่ระบบ</button>
+    <button class="btn-cancel" onclick="closeLg()">ยกเลิก</button>
+    <div class="li-users-hint">
+      <p>🔑 บัญชีตั้งต้น</p>
+      <div class="li-user-row"><span>Admin</span><span style="color:#1976D2;font-family:monospace;">admin1234</span></div>
+      <div class="li-user-row"><span>Manager</span><span style="color:#1976D2;font-family:monospace;">health2024</span></div>
+      <div class="li-user-row"><span>HR</span><span style="color:#1976D2;font-family:monospace;">hr1234</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT POPUP -->
+<div class="popup-overlay hidden" id="result-popup">
+  <div class="popup-box">
+    <div class="pop-i-circle">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="11" x2="12" y2="15"/><circle cx="12" cy="8" r="0.5" fill="#4FC3F7" stroke="#4FC3F7"/></svg>
+    </div>
+    <div class="pop-headline" id="pop-headline"></div>
+    <div class="pop-rows" id="pop-rows"></div>
+    <div class="pop-info">ℹ️ กด <b style="margin:0 3px;">"ตกลง"</b> เพื่อดูคำแนะนำเพิ่มเติม</div>
+    <button class="pop-confirm" id="pop-btn" onclick="handlePopBtn()">"ตกลง"</button>
+    <div class="pop-rec" id="pop-rec">
+      <h4>💡 คำแนะนำเพื่อสุขภาพที่ดีขึ้น</h4>
+      <ul id="pop-rec-list"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+var rb={red:false,green:false,orange:false,purple:false,white:false};
+var meals={morning:false,lunch:false,dinner:false};
+var records=JSON.parse(localStorage.getItem('ph_rec')||'[]');
+var admins=JSON.parse(localStorage.getItem('ph_adm')||'null')||[{u:'Admin',p:'admin1234'},{u:'Manager',p:'health2024'},{u:'HR',p:'hr1234'}];
+var curAdmin=null,popPhase=0;
+function saveRec(){localStorage.setItem('ph_rec',JSON.stringify(records));}
+function saveAdm(){localStorage.setItem('ph_adm',JSON.stringify(admins));}
+
+// SPLASH
+function enterApp(){
+  var s=document.getElementById('splash');
+  s.classList.add('fade-out');
+  setTimeout(function(){
+    s.style.display='none';
+    var a=document.getElementById('app');
+    a.style.display='block';
+    a.style.animation='fadeIn 0.4s ease';
+  },600);
+}
+// auto-enter after 3s
+setTimeout(function(){if(document.getElementById('splash').style.display!=='none')enterApp();},3000);
+
+// BMI
+function calcBMI(){
+  var w=parseFloat(document.getElementById('f-weight').value);
+  var h=parseFloat(document.getElementById('f-height').value);
+  var d=document.getElementById('bmi-disp');
+  if(w>0&&h>0){
+    var bmi=(w/((h/100)*(h/100))).toFixed(1);
+    document.getElementById('bmi-val').textContent=bmi;
+    var st,desc,col;
+    if(bmi<18.5){st='น้ำหนักน้อย';desc='ควรเพิ่มสารอาหาร';col='#1976D2';}
+    else if(bmi<23){st='ปกติ ✓';desc='น้ำหนักสมส่วน';col='#2E7D32';}
+    else if(bmi<25){st='น้ำหนักเกิน';desc='ควรควบคุมอาหาร';col='#F57F17';}
+    else if(bmi<30){st='อ้วน ระดับ 1';desc='ควรปรับพฤติกรรม';col='#E65100';}
+    else{st='อ้วน ระดับ 2';desc='ควรพบแพทย์';col='#C62828';}
+    var sv=document.getElementById('bmi-stat');sv.textContent=st;sv.style.color=col;
+    document.getElementById('bmi-desc').textContent=desc;d.style.display='flex';
+  }else{d.style.display='none';}
+}
+function updCal(){document.getElementById('cal-num').textContent=document.getElementById('cal-slider').value;}
+function updWater(){document.getElementById('water-num').innerHTML=document.getElementById('water-slider').value+' <span style="font-size:0.5em;color:#aaa;">แก้ว</span>';}
+function togRB(el,color){rb[color]=!rb[color];var c=el.querySelector('.rb-circle');if(rb[color]){c.classList.add('on');el.classList.add('picked');}else{c.classList.remove('on');el.classList.remove('picked');}}
+function togMeal(m){meals[m]=!meals[m];var el=document.getElementById('mb-'+m);var lb={morning:'เช้า',lunch:'กลางวัน',dinner:'เย็น'};if(meals[m]){el.classList.add('checked');el.querySelector('.mn').textContent='✓ '+lb[m];}else{el.classList.remove('checked');el.querySelector('.mn').textContent=lb[m];}}
+
+function getR(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?parseInt(e.value):null;}
+function doSubmit(){
+  var name=document.getElementById('f-name').value.trim();
+  if(!name){alert('⚠️ กรุณากรอกชื่อ-นามสกุล');return;}
+  var w=parseFloat(document.getElementById('f-weight').value);
+  var h=parseFloat(document.getElementById('f-height').value);
+  var age=document.getElementById('f-age').value;
+  if(!w||!h||!age){alert('⚠️ กรุณากรอกข้อมูลส่วนตัวให้ครบ');return;}
+  if([getR('vegamt'),getR('fruit'),getR('exfreq'),getR('exdur'),getR('sleep'),getR('stress')].indexOf(null)>-1){alert('⚠️ กรุณาตอบให้ครบทุกข้อ');return;}
+  var bmi=parseFloat((w/((h/100)*(h/100))).toFixed(1));
+  var rbCount=Object.values(rb).filter(Boolean).length;
+  var mealCount=Object.values(meals).filter(Boolean).length;
+  var water=parseInt(document.getElementById('water-slider').value);
+  var cal=parseInt(document.getElementById('cal-slider').value);
+  var vegScore=mealCount+Math.min(rbCount,3)+getR('vegamt')+getR('fruit');
+  var exScore=getR('exfreq')+getR('exdur');
+  var sleepScore=getR('sleep');
+  var stressScore=getR('stress');
+  var waterScore=water>=8?3:water>=5?2:water>0?1:0;
+  var total=vegScore+exScore+sleepScore+stressScore+waterScore;
+  var pct=Math.round((total/25)*100);
+  function s(v,t){var i=v>=t[0]?0:v>=t[1]?1:v>=t[2]?2:3;return[['ดีเยี่ยม','c-green'],['พอใช้','c-blue'],['น้อย','c-yellow'],['ต้องปรับปรุง','c-orange']][i];}
+  var vs=s(vegScore,[8,5,2,0]),es=s(exScore,[5,3,1,0]);
+  var sl=sleepScore>=2?['นอนเพียงพอ','c-green']:sleepScore>=1?['ค่อนข้างน้อย','c-yellow']:['นอนน้อยเกิน','c-orange'];
+  var st=stressScore>=3?['ไม่มีความเครียด','c-green']:stressScore>=2?['เครียดน้อย','c-blue']:stressScore>=1?['เครียดปานกลาง','c-yellow']:['เครียดมาก','c-red'];
+  var ws=waterScore>=3?['เพียงพอ','c-green']:waterScore>=2?['พอใช้','c-blue']:waterScore>=1?['น้อยไป','c-yellow']:['ดื่มน้อยมาก','c-orange'];
+  var bs=bmi<18.5?['น้ำหนักน้อย','c-blue']:bmi<23?['ปกติ','c-green']:bmi<25?['น้ำหนักเกิน','c-yellow']:bmi<30?['อ้วน ระดับ 1','c-orange']:['อ้วน ระดับ 2','c-red'];
+  var hl,hc;
+  if(pct>=80){hl='คุณมีสุขภาพโดยรวมที่ดีเยี่ยม 🌟';hc='c-green';}
+  else if(pct>=60){hl='คุณมีสุขภาพโดยรวมที่ดี';hc='c-blue';}
+  else if(pct>=40){hl='คุณควรปรับปรุงสุขภาพเพิ่มเติม ⚠️';hc='c-yellow';}
+  else{hl='คุณต้องใส่ใจสุขภาพอย่างเร่งด่วน';hc='c-red';}
+  var rows=[{k:'🥗 การกินผัก/ผลไม้',v:vs[0],c:vs[1]},{k:'🏃 การออกกำลังกาย',v:es[0],c:es[1]},{k:'⚖️ BMI ('+bmi+')',v:bs[0],c:bs[1]},{k:'😴 การนอนหลับ',v:sl[0],c:sl[1]},{k:'🧠 ความเครียด',v:st[0],c:st[1]},{k:'💧 การดื่มน้ำ ('+water+' แก้ว)',v:ws[0],c:ws[1]}];
+  var ph=document.getElementById('pop-headline');ph.textContent=hl;ph.className='pop-headline '+hc;
+  document.getElementById('pop-rows').innerHTML=rows.map(function(r){return'<div class="pop-row"><span class="pk">'+r.k+'</span><span class="pv '+r.c+'">: '+r.v+'</span></div>';}).join('');
+  var recs=[];
+  if(vegScore<5)recs.push('เพิ่มผักอย่างน้อย 2 ทัพพีต่อมื้อ และกินผลไม้ทุกวัน');
+  if(rbCount<3)recs.push('พยายามกินผักให้ครบ 5 สี เพื่อสารอาหารที่หลากหลาย');
+  if(exScore<3)recs.push('ออกกำลังกายอย่างน้อย 30 นาที 3 วัน/สัปดาห์');
+  if(bmi>=25)recs.push('ควบคุมน้ำหนัก ลดแป้ง-น้ำตาล เพิ่มผักและโปรตีน');
+  if(sleepScore<2)recs.push('นอนให้ได้ 7-8 ชั่วโมง งดหน้าจอ 1 ชม.ก่อนนอน');
+  if(stressScore<2)recs.push('ฝึกหายใจลึก ทำสมาธิ 5 นาทีต่อวัน');
+  if(waterScore<2)recs.push('ดื่มน้ำเปล่าอย่างน้อย 8 แก้วต่อวัน');
+  if(recs.length===0)recs.push('รักษาพฤติกรรมสุขภาพที่ดีนี้ต่อไปนะครับ/ค่ะ 🎉');
+  document.getElementById('pop-rec-list').innerHTML=recs.map(function(r){return'<li>'+r+'</li>';}).join('');
+  document.getElementById('pop-rec').classList.remove('show');
+  document.getElementById('pop-btn').textContent='"ตกลง"';popPhase=0;
+  var rec={id:Date.now(),name:name,dept:document.getElementById('f-dept').value.trim()||'-',age:parseInt(age),weight:w,height:h,bmi:bmi,scores:{veg:vegScore,ex:exScore,sleep:sleepScore,stress:stressScore,water:waterScore,total:total},pct:pct,cal:cal,water:water,date:new Date().toLocaleDateString('th-TH')};
+  records.push(rec);saveRec();
+  document.getElementById('result-popup').classList.remove('hidden');
+}
+function handlePopBtn(){if(popPhase===0){document.getElementById('pop-rec').classList.add('show');document.getElementById('pop-btn').textContent='✕ ปิด';popPhase=1;}else{document.getElementById('result-popup').classList.add('hidden');popPhase=0;}}
+
+function goPage(p,btn){document.querySelectorAll('.page').forEach(function(x){x.classList.remove('active');});document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});if(btn)btn.classList.add('active');if(p==='admin')updAdmin();}
+function tryAdmin(btn){if(curAdmin){goPage('admin',btn);}else{document.getElementById('login-ov').classList.remove('hidden');document.getElementById('login-pw').value='';document.getElementById('login-err').style.display='none';setTimeout(function(){document.getElementById('login-pw').focus();},150);}}
+function doLogin(){var p=document.getElementById('login-pw').value;var u=admins.find(function(a){return a.p===p;});if(u){curAdmin=u;document.getElementById('login-ov').classList.add('hidden');document.getElementById('adm-user-lbl').textContent='เข้าสู่ระบบ: '+u.u;goPage('admin',document.querySelectorAll('.nav-btn')[1]);}else{document.getElementById('login-err').style.display='block';document.getElementById('login-pw').value='';document.getElementById('login-pw').focus();}}
+function closeLg(){document.getElementById('login-ov').classList.add('hidden');}
+function doLogout(){curAdmin=null;goPage('survey',document.querySelectorAll('.nav-btn')[0]);}
+function updAdmin(){var t=records.length;document.getElementById('st-total').textContent=t;if(t>0){document.getElementById('st-avg').textContent=Math.round(records.reduce(function(s,r){return s+r.pct;},0)/t)+'%';document.getElementById('st-bmi').textContent=(records.reduce(function(s,r){return s+r.bmi;},0)/t).toFixed(1);document.getElementById('st-good').textContent=records.filter(function(r){return r.pct>=60;}).length;}
+var sll=['น้อยมาก','น้อย','เพียงพอ','มาก'];var stl=['มาก','ปานกลาง','น้อย','ไม่มี'];
+function bdg(p){if(p>=80)return'<span class="badge bdg-green">ดีเยี่ยม</span>';if(p>=60)return'<span class="badge bdg-blue">ดี</span>';if(p>=40)return'<span class="badge bdg-yellow">พอใช้</span>';return'<span class="badge bdg-red">ปรับปรุง</span>';}
+var h='';records.slice().reverse().forEach(function(r){h+='<tr><td>'+r.date+'</td><td style="font-weight:600;">'+r.name+'</td><td>'+r.dept+'</td><td>'+r.age+'</td><td>'+r.bmi+'</td><td>'+r.scores.veg+'</td><td>'+r.scores.ex+'</td><td>'+(r.water||0)+'</td><td>'+sll[r.scores.sleep]+'</td><td>'+stl[r.scores.stress]+'</td><td style="font-weight:700;">'+r.pct+'%</td><td>'+bdg(r.pct)+'</td><td><button class="btn-sm btn-red" onclick="delRec('+r.id+')">✕</button></td></tr>';});
+document.getElementById('rec-tbody').innerHTML=h||'<tr><td colspan="13" style="text-align:center;color:#aaa;padding:20px;">ยังไม่มีข้อมูล</td></tr>';renderAdmins();}
+function delRec(id){if(confirm('ลบรายการนี้?')){records=records.filter(function(r){return r.id!==id;});saveRec();updAdmin();}}
+function doExport(){var b=new Blob([JSON.stringify(records,null,2)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='health-data.json';a.click();}
+function doClear(){if(confirm('⚠️ ลบทั้งหมด?')&&confirm('🚨 ยืนยัน?')){records=[];saveRec();updAdmin();}}
+function addAdmin(){var u=document.getElementById('na-u').value.trim(),p=document.getElementById('na-p').value.trim();if(!u||!p||p.length<4){alert('กรอกให้ครบ (รหัสอย่างน้อย 4 ตัว)');return;}if(admins.find(function(a){return a.u.toLowerCase()===u.toLowerCase();})){alert('ชื่อนี้มีอยู่แล้ว');return;}admins.push({u:u,p:p});saveAdm();document.getElementById('na-u').value='';document.getElementById('na-p').value='';renderAdmins();alert('✅ เพิ่ม "'+u+'" เรียบร้อย');}
+function renderAdmins(){var h='';admins.forEach(function(a,i){var me=curAdmin&&a.u===curAdmin.u;h+='<div class="adm-user-row"><div class="un">👤 '+a.u+(me?' <span style="color:#2E7D32;font-size:0.72em;">(คุณ)</span>':'')+'</div>'+(me?'':'<button class="btn-sm btn-red" onclick="rmAdmin('+i+')">✕ ลบ</button>')+'</div>';});document.getElementById('admin-list').innerHTML=h;}
+function rmAdmin(i){if(confirm('ลบ "'+admins[i].u+'"?')){admins.splice(i,1);saveAdm();renderAdmins();}}
+</script>
+</body>
+</html>
